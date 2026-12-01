@@ -65,7 +65,7 @@ function updateVis(rows) {
             `<strong>${d.Country}</strong><br>` +
             `Status: ${d.Status || "Unknown"}<br>` +
             `Life Expectancy: ${formatVal(d[lifeExp])}<br>` +
-            `${field}: ${formatVal(d[field])}`
+            `${chartLabels[field]}: ${formatVal(d[field])}`
           )
           .style("left", `${event.pageX + 12}px`)
           .style("top", `${event.pageY - 24}px`);
