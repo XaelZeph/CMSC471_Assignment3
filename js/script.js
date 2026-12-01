@@ -12,14 +12,14 @@ const innerHeight = height - margin.top - margin.bottom;
 const lifeExp = "Life expectancy "; // keeping weird space from CSV -- will rename
 const socioeco = [
   "Schooling",
-  "percentage expenditure",
+  "Total expenditure",
   "Income composition of resources",
   "GDP"
 ];
 
 const chartLabels = { // better names for the plot titles
   "Schooling": "Schooling (Years)",
-  "percentage expenditure": "Health Expenditure as % of Total Expenditure",
+  "Total expenditure": "Health Expenditure as % of Total Expenditure",
   "Income composition of resources": "Income Composition (HDI)",
   "GDP": "GDP per Capita (USD)"
 };
