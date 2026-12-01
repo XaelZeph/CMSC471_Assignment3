@@ -1,9 +1,6 @@
 /* Reset default styles */
 * {
     font-family: Arial, sans-serif;
-    max-width: 1000px;
-    margin: 0px auto;
-    line-height: 1.8;
 }
 
 p {
@@ -14,7 +11,7 @@ p {
 
 /* Container styling for layout */
 .container {
-    max-width: 800px;
+    max-width: 1000px;
     margin: 2rem auto;
     font-family: Arial, sans-serif;
 }
@@ -52,12 +49,12 @@ p {
 
 .x-axis text,
 .y-axis text {
-    font-size: 12px;
+    font-size: 18px;
     font-family: Arial, sans-serif;
 }
 
 .axis-label {
-    font-size: 12px;
+    font-size: 18px;
     font-weight: bold;
 }
 
@@ -78,4 +75,23 @@ button {
     border-radius: 4px;
     pointer-events: none; /* Prevent tooltip from interfering with mouse events */
     font-size: 12px;
+}
+
+/* grid styling for small multiples -- scatterplots */
+
+#grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+}
+
+#grid > div {
+    min-width: 0;
+}
+
+#grid svg {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
 }

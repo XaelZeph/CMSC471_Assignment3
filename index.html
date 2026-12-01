@@ -16,8 +16,14 @@
 
     <h1>Working Title</h1>
 
+    <div class="controls">
+        <label for="year-slider">Year: <span id="year-label">2000–2015 Avg</span></label>
+        <input id="year-slider" type="range" min="2000" max="2015" step="1" value="2000">
+        <button id="reset-btn" type="button">Return to Averaged Over Years</button>
     </div>
 
+    <div id="grid"></div>
+    <div id="tooltip" style="display: none;"></div>
 
     <script src="js/script.js"></script>
 

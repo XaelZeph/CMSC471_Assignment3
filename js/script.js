@@ -1,9 +1,10 @@
-const margin = {top: 80, right: 45, bottom: 60, left: 45};
+const margin = { top: 40, right: 45, bottom: 60, left: 60 };
 
 const totalWidth = 1000;
 
-const width = 800;
-const height = 600;
+// Larger SVG coordinate space for bigger plots inside each 2x2 cell
+const width = 1000;
+const height = 820;
 
 const innerWidth = width - margin.left - margin.right;
 const innerHeight = height - margin.top - margin.bottom;
@@ -16,8 +17,69 @@ const socioeco = [
   "GDP"
 ];
 
+const chartLabels = { // better names for the plot titles
+  "Schooling": "Schooling (Years)",
+  "percentage expenditure": "Health Expenditure as % of Total Expenditure",
+  "Income composition of resources": "Income Composition (HDI)",
+  "GDP": "GDP per Capita (USD)"
+};
+
+let charts = []; // stores { field, plotGroup, xScale } for each scatterplot
+let yScale; // shared life expectancy y-scale across all 4 plots
+
 function avgField(rows, field) {
-    return d3.mean(rows, d => d[field]);
+  return d3.mean(rows, d => d[field]);
+}
+
+function formatVal(val) {
+  return Number.isFinite(val) ? val.toFixed(2) : "N/A"; // to 2 decimal places
+}
+
+// updateVis very similar to the lab bubble plot
+function updateVis(rows) {
+  if (!rows) return;
+
+  const tooltip = d3.select("#tooltip");
+
+  charts.forEach(({field, plotGroup, xScale}) => {
+    // drop rows with missing x or y values 
+    const validRows = rows.filter(
+      d => Number.isFinite(d[field]) && Number.isFinite(d[lifeExp])
+    );
+
+    plotGroup.selectAll("circle")
+      .data(validRows, d => d.Country)
+      .join("circle")
+      .attr("cx", d => xScale(d[field]))
+      .attr("cy", d => yScale(d[lifeExp]))
+      .attr("r", 5)
+      .attr("fill", d => d.Status === "Developed" ? "#2b6cb0" : "#dd6b20") // blue for developed; orange for developing
+      .attr("opacity", 0.75)
+      .on("mouseover", function (event, d) {
+        d3.select(this).attr("stroke", "#000").attr("stroke-width", 1.5);
+
+        // Tooltip contains country name, status, life expectancy, and the socioeconomic factor from that plot
+        tooltip
+          .style("display", "block")
+          .html(
+            `<strong>${d.Country}</strong><br>` +
+            `Status: ${d.Status || "Unknown"}<br>` +
+            `Life Expectancy: ${formatVal(d[lifeExp])}<br>` +
+            `${field}: ${formatVal(d[field])}`
+          )
+          .style("left", `${event.pageX + 12}px`)
+          .style("top", `${event.pageY - 24}px`);
+      })
+      .on("mousemove", function (event) {
+        tooltip
+          .style("left", `${event.pageX + 12}px`)
+          .style("top", `${event.pageY - 24}px`);
+      })
+      .on("mouseout", function () {
+        d3.select(this).attr("stroke", "none");
+        tooltip.style("display", "none");
+      });
+  });
 }
 
 function init() {
@@ -48,11 +110,81 @@ function init() {
     });
 
     const byYear = d3.group(data, d => d.Year); // prep by year too for slider
-  
+
     console.log("Averaged countries:", avgOverYears.length, avgOverYears);
     console.log("Sample year (2005) rows:", byYear.get(2005));
 
+    const grid = d3.select("#grid");
+
+    // create a common y scale for all 4 plots based on range of life expectancy across dataset
+    const allLifeExp = [
+        // https://www.w3schools.com/jsref/jsref_array_spread.asp
+      ...data.map(d => d[lifeExp]), // pull all life exps from original rows
+      ...avgOverYears.map(d => d[lifeExp]) // same but from averages
+    ].filter(Number.isFinite);
+
+    yScale = d3.scaleLinear()
+      .domain(d3.extent(allLifeExp))
+      .nice()
+      .range([innerHeight, 0]);
+
+    charts = [];
+
+    socioeco.forEach(field => {
+      const label = chartLabels[field];
+
+      const panel = grid.append("div");
+      panel.append("h3").text(label); // display nice name
+
+      // viewBox sets internal coordinate size; CSS scales it to fill each grid cell
+      const svg = panel.append("svg")
+        .attr("viewBox", `0 0 ${width} ${height}`);
+
+      const plotGroup = svg.append("g")
+        .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+      // Per-factor X scale across all rows and country averages
+      const allX = [ // same logic as allLifeExp but for the socioeconomic factors
+        ...data.map(d => d[field]),
+        ...avgOverYears.map(d => d[field])
+      ].filter(Number.isFinite);
+
+      const xScale = d3.scaleLinear()
+        .domain(d3.extent(allX))
+        .nice()
+        .range([0, innerWidth]);
+
+      plotGroup.append("g")
+        .attr("class", "x-axis")
+        .attr("transform", `translate(0, ${innerHeight})`)
+        .call(d3.axisBottom(xScale));
+
+      plotGroup.append("g")
+        .attr("class", "y-axis")
+        .call(d3.axisLeft(yScale));
+
+      charts.push({ field, plotGroup, xScale });
     });
+
+    // default view is the averaged measures over the 2000-2015 timespan
+    updateVis(avgOverYears);
+
+    // Year slider with label -- should show the year; sliding should result in seeing countries' corresponding data for that year
+    const slider = d3.select("#year-slider");
+    const yearLabel = d3.select("#year-label");
+
+    slider.on("input", function () {
+      const selectedYear = +this.value;
+      yearLabel.text(selectedYear);
+      updateVis(byYear.get(selectedYear)); // call to update with that year's data
+    });
+
+    // "Reset" button to return to the default label and averaged view
+    d3.select("#reset-btn").on("click", function () {
+      yearLabel.text("2000–2015 Avg");
+      updateVis(avgOverYears);
+    });
+  });
 }
 
 init();
