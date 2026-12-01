@@ -18,8 +18,11 @@ p {
 
 .controls {
     display: flex;
-    justify-content: flex-start;
-    gap: 30px;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    width: 65%;
+    margin: 16px auto;
 }
 .dropDowns {
     margin: 0px ;
@@ -83,6 +86,8 @@ button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
+    width: 65%;
+    margin: 0 auto;
 }
 
 #grid > div {

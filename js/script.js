@@ -163,6 +163,21 @@ function init() {
         .attr("class", "y-axis")
         .call(d3.axisLeft(yScale));
 
+      plotGroup.append("text") // x-axis label
+        .attr("class", "axis-label")
+        .attr("x", innerWidth / 2)
+        .attr("y", innerHeight + 48)
+        .attr("text-anchor", "middle")
+        .text(label);
+
+      plotGroup.append("text") // life exp (y-axis label)
+        .attr("class", "axis-label")
+        .attr("transform", "rotate(-90)")
+        .attr("x", -innerHeight / 2)
+        .attr("y", -48)
+        .attr("text-anchor", "middle")
+        .text("Life Expectancy (Years)");
+
       charts.push({ field, plotGroup, xScale });
     });
 
