@@ -86,7 +86,7 @@ button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
-    width: 65%;
+    width: 70%;
     margin: 0 auto;
 }
 
