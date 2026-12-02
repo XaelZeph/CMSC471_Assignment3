@@ -39,7 +39,11 @@ p {
 
 #vis svg {
     margin: 2rem 0;
-    border: 1px solid #000000; /*otherwise you can't see this part*/
+}
+
+/* Correlation heatmap only */
+#svg2 g[aria-label="color legend"] {
+    transform: translateX(80px);
 }
 
 .x-axis path,
