@@ -84,12 +84,10 @@ function updateVis(rows) {
 
 function init() {
   d3.csv("data/Life Expectancy Data.csv").then(data => {
+    const numericCols = ["Year", "Life expectancy ", "Adult Mortality", "infant deaths", "Alcohol", "percentage expenditure", "Hepatitis B", "Measles ", " BMI ", "under-five deaths ", "Polio", "Total expenditure", "Diphtheria ", " HIV/AIDS", "GDP", "Population", " thinness  1-19 years", " thinness 5-9 years", "Income composition of resources", "Schooling"];
     data.forEach(d => { // convert appropriate data to numeric; NaN if string is empty
-      d.Year = +d.Year;
-      d[lifeExp] = d[lifeExp] === "" ? NaN : +d[lifeExp];
-
-      socioeco.forEach(s => {
-        d[s] = d[s] === "" ? NaN : +d[s];
+      numericCols.forEach(col => {
+        d[col] = d[col] === "" ? NaN : +d[col];
       });
     });
 
