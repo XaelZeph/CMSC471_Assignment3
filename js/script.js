@@ -132,7 +132,7 @@ function init() {
       const label = chartLabels[field];
 
       const panel = grid.append("div");
-      panel.append("h3").text(label); // display nice name
+      panel.append("h3").text(field === "GDP" ? `${label} (Log Scale)` : label); // display nice name. clearly state log scale for GDP plot
 
       // viewBox sets internal coordinate size; CSS scales it to fill each grid cell
       const svg = panel.append("svg")
@@ -145,12 +145,16 @@ function init() {
       const allX = [ // same logic as allLifeExp but for the socioeconomic factors
         ...data.map(d => d[field]),
         ...avgOverYears.map(d => d[field])
-      ].filter(Number.isFinite);
+      ].filter(v => Number.isFinite(v) && (field !== "GDP" || v > 0)); // remove 0s for GDP since log can't take 0
 
-      const xScale = d3.scaleLinear()
+      const xScale = (field === "GDP" ? d3.scaleLog() : d3.scaleLinear()) // assign log to GDP; linear otherwise
         .domain(d3.extent(allX))
         .nice()
         .range([0, innerWidth]);
+
+      const xAxis = field === "GDP" // if field is GDP, do nice ticks for log scale
+        ? d3.axisBottom(xScale).ticks(6, "~s") // clean tick labels like 10, 100, 1k, 10k, 100k
+        : d3.axisBottom(xScale); // otherwise standard
 
       plotGroup.append("g")
         .attr("class", "x-axis")
@@ -166,7 +170,7 @@ function init() {
         .attr("x", innerWidth / 2)
         .attr("y", innerHeight + 48)
         .attr("text-anchor", "middle")
-        .text(label);
+        .text(field === "GDP" ? `${label} (Log Scale)` : label); // conditional add'n of log scale for GDP plot
 
       plotGroup.append("text") // life exp (y-axis label)
         .attr("class", "axis-label")
@@ -194,7 +198,7 @@ function init() {
 
     // "Reset" button to return to the default label and averaged view
     d3.select("#reset-btn").on("click", function () {
-      yearLabel.text("2000–2015 Avg");
+      yearLabel.text("Average over 2000-2015");
       updateVis(avgOverYears);
     });
   });
