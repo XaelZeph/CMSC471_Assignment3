@@ -37,6 +37,10 @@ p {
 
 /* select id = vis's element with class svg*/
 
+#corr_mtx svg {
+    margin: 2rem 0;
+}
+
 #vis svg {
     margin: 2rem 0;
 }
@@ -82,4 +86,8 @@ button {
     border-radius: 4px;
     pointer-events: none; /* Prevent tooltip from interfering with mouse events */
     font-size: 12px;
+}
+
+.points:hover {
+    fill: brown;
 }
