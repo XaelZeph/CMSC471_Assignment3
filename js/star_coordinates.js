@@ -10,12 +10,27 @@
     var width = 1200 - margin.left - margin.right;
     var height = 800 - margin.top - margin.bottom;
 
+    // slider + year label sit above the svg
+    var controls = d3.select("#star_coord").append("div")
+        .style("margin", "10px 0 0 " + margin.left + "px")
+        .style("font-family", "sans-serif");
 
+    var yearLabel = controls.append("span")
+        .style("font-size", "22px")
+        .style("font-weight", "bold")
+        .style("margin-right", "12px");
 
-    var svg = d3.select("#star_coord").append("svg")
+    var slider = controls.append("input")
+        .attr("type", "range")
+        .attr("step", 1)
+        .style("width", "500px")
+        .style("vertical-align", "middle");
+
+    var outerSvg = d3.select("#star_coord").append("svg")
         .attr("width", width + margin.left + margin.right)     // i.e., 800 again 
-        .attr("height", height + margin.top + margin.bottom)   // i.e., 300 again
-        .append("g")                                           // g is a group
+        .attr("height", height + margin.top + margin.bottom);  // i.e., 300 again
+
+    var svg = outerSvg.append("g");                            // g is a group
 
     var star = svg.append("g")
         //.attr("transform", "translate(" + margin.left + "," + margin.top + ")");   
@@ -26,230 +41,297 @@
 
     d3.csv("data/Life Expectancy Data.csv").then(function(data) {
 
-        var dataset = data.map(function(d) {
-            return {
-                country: d.Country,
-                year: +d.Year,
-                status: d.Status,
+        // Variables used in Star Coordinates
+        var variables = [
+            " HIV/AIDS",
+            "Measles ",
+            // "Hepatitis B",
+            "Polio",
+            "Diphtheria "
+        ];
 
-                // Original values
-                x1: +d[" HIV/AIDS"],
-                x2: +d["Measles "],
+        // debug statements
+        console.log("Total CSV rows:", data.length);
+        console.log("Missing values by variable:");
 
-                // Convert immunization coverage to unvaccinated rate
-                x3: 100 - (+d["Hepatitis B"]),
-                x4: 100 - (+d["Polio"]),
-                x5: 100 - (+d["Diphtheria "])
-            };
-        }).filter(d =>
-            [d.x1, d.x2, d.x3, d.x4, d.x5].every(Number.isFinite)
-        );
+        variables.forEach(function(variable) {
+            var missing = data.filter(d =>
+                d[variable] == null || d[variable].trim() === ""
+            ).length;
+
+            console.log(
+                variable.trim() + ": " + missing +
+                " (" + (missing / data.length * 100).toFixed(2) + "%)"
+            );
+        });
+
+        // filter out null values here
+        var dataset = data.filter(d => variables.every(col =>
+            d[col] != null && d[col].trim() !== "" && Number.isFinite(+d[col])
+        ))
+        .map(d => ({
+            country: d.Country,
+            year: +d.Year,
+            status: d.Status,
+
+            x1: +d[" HIV/AIDS"],
+            x2: +d["Measles "],
+            x3: 100 - (+d["Polio"]),
+            x4: 100 - (+d["Diphtheria "])
+        }));
+
+        // years available in the data (for the slider)
+        var years = Array.from(new Set(dataset.map(d => d.year))).sort(d3.ascending);
+        var minYear = years[0];
+        var maxYear = years[years.length - 1];
+        var currentYear = maxYear;
+
+        // country currently selected (stays selected when the year changes)
+        var selectedCountry = null;
         
         function vector_sum_x(d, sum) {
-            let x1 = x1Scale(d.x1) * Math.sin(0*Math.PI/5);
-
-            let x2 = x2Scale(d.x2) * Math.sin(2*Math.PI/5);
-
-            let x3 = x3Scale(d.x3) * Math.sin(4*Math.PI/5);
-
-            let x4 = x4Scale(d.x4) * Math.sin(6*Math.PI/5);
-
-            let x5 = x5Scale(d.x5) * Math.sin(8*Math.PI/5);
-
+            let x1 = x1Scale(d.x1) * Math.sin(0 * Math.PI / 2);
+            let x2 = x2Scale(d.x2) * Math.sin(1 * Math.PI / 2);
+            let x3 = x3Scale(d.x3) * Math.sin(2 * Math.PI / 2);
+            let x4 = x4Scale(d.x4) * Math.sin(3 * Math.PI / 2);
+        
             switch(sum) {
-            case 0 :
-                return (0);
-            case 1:
-                return (x1);
-            case 2:
-                return (x1 + x2);
-            case 3:
-                return (x1 + x2 + x3);
-            case 4:
-                return (x1 + x2 + x3 + x4);
-            case 5:
-                return (x1 + x2 + x3 + x4 + x5);
+                case 0: return 0;
+                case 1: return x1;
+                case 2: return x1 + x2;
+                case 3: return x1 + x2 + x3;
+                case 4: return x1 + x2 + x3 + x4;
             }
-            return (x1+x2+x3+x4+x5);
         }
 
         function vector_sum_y(d, sum) {
-            let x1 = x1Scale(d.x1) * Math.cos(0*Math.PI/5);
-
-            let x2 = x2Scale(d.x2) * Math.cos(2*Math.PI/5);
-
-            let x3 = x3Scale(d.x3) * Math.cos(4*Math.PI/5);
-
-            let x4 = x4Scale(d.x4) * Math.cos(6*Math.PI/5);
-
-            let x5 = x5Scale(d.x5) * Math.cos(8*Math.PI/5);
-
+            let x1 = x1Scale(d.x1) * Math.cos(0 * Math.PI / 2);
+            let x2 = x2Scale(d.x2) * Math.cos(1 * Math.PI / 2);
+            let x3 = x3Scale(d.x3) * Math.cos(2 * Math.PI / 2);
+            let x4 = x4Scale(d.x4) * Math.cos(3 * Math.PI / 2);
+        
             switch(sum) {
-                case 0:
-                    return (0);
-                case 1:
-                    return -(x1);
-                case 2:
-                    return -(x1 + x2);
-                case 3:
-                    return -(x1 + x2 + x3);
-                case 4:
-                    return -(x1 + x2 + x3 + x4);
-                case 5:
-                    return -(x1 + x2 + x3 + x4 + x5);
-                }
-            
-            // Moltiplichiamo per -1 perché l'asse delle ascisse di SVG va dall'alto verso il basso
-            return -(x1+x2+x3+x4+x5);
+                case 0: return 0;
+                case 1: return -x1;
+                case 2: return -(x1 + x2);
+                case 3: return -(x1 + x2 + x3);
+                case 4: return -(x1 + x2 + x3 + x4);
+            }
         }
 
+        // scales use the whole dataset (all years) so they stay fixed when the slider moves
         var x1Scale = d3.scaleLinear()
             .domain([0, d3.max(dataset, d => d.x1)])
-            .range([0, 200]);
+            .range([0, 300]);
 
-        var x2Scale = d3.scaleLinear()
+        var x2Scale = d3.scaleSqrt()
             .domain([0, d3.max(dataset, d => d.x2)])
             .range([0, 200]);
 
         var x3Scale = d3.scaleLinear()
             .domain([0, 100])
-            .range([0, 200]);
+            .range([0, 300]);
 
         var x4Scale = d3.scaleLinear()
             .domain([0, 100])
-            .range([0, 200]);
-
-        var x5Scale = d3.scaleLinear()
-            .domain([0, 100])
-            .range([0, 200]);
+            .range([0, 300]);
 
         let axis1Generator = d3.axisTop(x1Scale);
         let axis2Generator = d3.axisTop(x2Scale);
         let axis3Generator = d3.axisTop(x3Scale);
         let axis4Generator = d3.axisTop(x4Scale);
-        let axis5Generator = d3.axisTop(x5Scale);
 
         var axis1 = star.append("g")
-                    .attr("class", "axis 1")
-                    .attr("transform", "rotate(-90)")
-                    .call(axis1Generator);
+            .attr("class", "axis 1")
+            .attr("transform", "rotate(-90)")
+            .call(d3.axisTop(x1Scale));
 
-        var axis2 =  star.append("g")
-                    .attr("class", "axis 2")
-                    .attr("transform", "rotate(-18)")
-                    .call(axis2Generator);
+        var axis2 = star.append("g")
+            .attr("class", "axis 2")
+            .attr("transform", "rotate(0)")
+            .call(d3.axisTop(x2Scale));
 
-        var axis3 =  star.append("g")
-                    .attr("class", "axis 3")
-                    .attr("transform", "rotate(54)")
-                    .call(axis3Generator);
+        var axis3 = star.append("g")
+            .attr("class", "axis 3")
+            .attr("transform", "rotate(90)")
+            .call(d3.axisTop(x3Scale));
 
-        var axis4 =  star.append("g")
-                    .attr("class", "axis 4")
-                    .attr("transform", "rotate(126)")
-                    .call(axis4Generator);
-
-        var axis5 =  star.append("g")
-                    .attr("class", "axis 5")
-                    .attr("transform", "rotate(198)")    
-                    .call(axis5Generator);
+        var axis4 = star.append("g")
+            .attr("class", "axis 4")
+            .attr("transform", "rotate(180)")
+            .call(d3.axisTop(x4Scale));
 
         annotations.append("text")
             .attr("class", "HIV/AIDS deaths")
             .attr("y", (315))
             .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + -10 + ',' + -620 + ')')
+            .attr('transform', 'translate(' + -50 + ',' + -650 + ')')
             .text("HIV/AIDS deaths")
             .style('fill', '#FB495D')
             .style('stroke', 'black')
             .style('stroke-width', 0.1)
-            .style('font-size', 10);
+            .style('font-size', 14);
 
         annotations.append("text")
             .attr("class", "Measles reported cases")
             .attr("y", (315))
             .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + 290 + ',' + -410 + ')')
+            .attr('transform', 'translate(' + 290 + ',' + -370 + ')')
             .text("Measles reported cases")
             .style('fill', '#0C2C84')
             .style('stroke', 'black')
             .style('stroke-width', 0.1)        
-            .style('font-size', 10);
+            .style('font-size', 14);
 
-        annotations.append("text")
-            .attr("class", "Hepatitis B unvaccinated rate")
-            .attr("y", (315))
-            .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + 180 + ',' + -65 + ')')
-            .text("Hepatitis B unvaccinated rate")
-            .style('fill', '#7FC97F')
-            .style('stroke', 'black')
-            .style('stroke-width', 0.1)
-            .style('font-size', 10);
             
         annotations.append("text")
             .attr("class", "Polio unvaccinated rate")
             .attr("y", (315))
             .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + -195 + ',' + -65 + ')')
+            .attr('transform', 'translate(' + -15 + ',' + -125 + ')')
             .text("Polio unvaccinated rate")
             .style('fill', '#FEB24C')
             .style('stroke', 'black')
             .style('stroke-width', 0.1)
-            .style('font-size', 10);
+            .style('font-size', 14);
 
         annotations.append("text")
             .attr("class", "Diphtheria unvaccinated rate")
             .attr("y", (315))
             .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + -295 + ',' + -410 + ')')
+            .attr('transform', 'translate(' + -295 + ',' + -350 + ')')
             .text("Diphtheria unvaccinated rate")
             .style('fill', '#BEAED4')
             .style('stroke', 'black')
             .style('stroke-width', 0.1)
-            .style('font-size', 10);
+            .style('font-size', 14);
                 
         var statusColor = d3.scaleOrdinal()
             .domain(["Developed", "Developing"])
             .range(["#377EB8", "#E69F00"]);
 
-        var points = star.selectAll(".points").data(dataset)
-            .enter()
-            .append("circle")
-            .attr("cx", function(d) {return vector_sum_x(d); })
-            .attr("cy", function(d) { return vector_sum_y(d); })
-            .attr("r", 2)
-            .attr("fill", d => statusColor(d.status))
-            // .attr("stroke-width", "2")
-            // .attr("stroke", "black")
-            .attr("class", "points")
-            .on("click", function(event, d) {
-                console.log(d);
-                star.selectAll(".line").remove();
-                var colors = ["#FB495D", "#0C2C84", "#7FC97F", "#FEB24C", "#BEAED4"];
-                colors.forEach( function(color, i)
-                {
-                    var path = star
-                    .append("path")
+        var countryInfo = annotations.append("text")
+            .attr("x", 0)
+            .attr("y", 350)
+            .attr("text-anchor", "middle")
+            .style("font-size", "16px")
+            .style("font-weight", "bold")
+            .style("fill", "#333")
+            .text("Click a point to see its country");
+
+        var colors = [
+            "#FB495D",
+            "#0C2C84",
+            "#FEB24C",
+            "#BEAED4"
+        ];
+
+        // draws the 4 colored segments for one data row
+        function drawLines(d, animate) {
+            star.selectAll(".line").remove();
+            if (!d) return;
+
+            colors.forEach(function(color, i) {
+                var path = star.append("path")
                     .attr("class", "line")
                     .style("stroke", color)
                     .style("stroke-width", 4)
                     .style("fill", "none")
-                    .attr("d", "M" + (vector_sum_x(d, i)).toString() + "," + (vector_sum_y(d, i)).toString() +
-                        "L" + (vector_sum_x(d, i+1)).toString() + "," + (vector_sum_y(d,i+1)).toString());
-                    
+                    .style("pointer-events", "none") // so clicks pass through to the svg / points
+                    .attr("d",
+                        "M" + vector_sum_x(d, i) + "," + vector_sum_y(d, i) +
+                        "L" + vector_sum_x(d, i + 1) + "," + vector_sum_y(d, i + 1)
+                    );
+
+                if (animate) {
                     var totalLength = path.node().getTotalLength();
-                    
-                    path
-                        .attr("stroke-dasharray", totalLength + " " + totalLength)
+
+                    path.attr("stroke-dasharray", totalLength + " " + totalLength)
                         .attr("stroke-dashoffset", totalLength)
                         .transition()
                         .duration(1000)
-                        //.ease("linear")
                         .attr("stroke-dashoffset", 0);
-                });
+                }
             });
-            var legend = annotations.append("g")
+        }
+
+        // refreshes the label, highlight and lines for the selected country
+        function updateSelection(animate) {
+            star.selectAll(".points")
+                .attr("stroke-width", d => d.country === selectedCountry ? 2 : 0.3)
+                .attr("r", d => d.country === selectedCountry ? 5 : 2);
+
+            if (selectedCountry === null) {
+                countryInfo.text("Click a point to see its country");
+                drawLines(null);
+                return;
+            }
+
+            var d = dataset.find(r => r.country === selectedCountry && r.year === currentYear);
+
+            if (d) {
+                countryInfo.text(`${d.country} (${d.year}) - ${d.status}`);
+                drawLines(d, animate);
+                star.selectAll(".points").filter(p => p.country === selectedCountry).raise();
+                star.selectAll(".line").raise();
+            } else {
+                countryInfo.text(`${selectedCountry} has no data for ${currentYear}`);
+                drawLines(null);
+            }
+        }
+
+        // draws the points for the given year
+        function update(year) {
+            currentYear = year;
+            yearLabel.text(year);
+            slider.property("value", year);
+
+            var yearData = dataset.filter(d => d.year === year);
+
+            // key by country so the same country's point moves to its new position
+            var points = star.selectAll(".points")
+                .data(yearData, d => d.country);
+
+            points.exit().remove();
+
+            var entered = points.enter()
+                .append("circle")
+                .attr("cx", d => vector_sum_x(d, 4))
+                .attr("cy", d => vector_sum_y(d, 4))
+                .attr("r", 2)
+                .attr("stroke", "black")
+                .attr("stroke-width", 0.3)
+                .attr("class", "points")
+                .style("cursor", "pointer")
+                .on("click", function(event, d) {
+                    event.stopPropagation(); // don't trigger the deselect click on the svg
+                    selectedCountry = d.country;
+                    updateSelection(true);
+                });
+
+            // hover tooltip
+            entered.append("title");
+
+            points = entered.merge(points);
+
+            points.select("title")
+                .text(d => `${d.country} (${d.year}) - ${d.status}`);
+
+            points
+                .attr("fill", d => statusColor(d.status))
+                .transition()
+                .duration(500)
+                .attr("cx", d => vector_sum_x(d, 4))
+                .attr("cy", d => vector_sum_y(d, 4));
+
+            points.sort(function(a, b) {
+                return a.status === "Developed" ? 1 : -1;
+            });
+
+            updateSelection(false);
+        }
+
+        var legend = annotations.append("g")
             .attr("transform", "translate(350,-330)");
         
         var statuses = ["Developed", "Developing"];
@@ -267,5 +349,21 @@
                 .text(status)
                 .style("font-size", "14px");
         });
+
+        // click on empty space to deselect
+        outerSvg.on("click", function() {
+            selectedCountry = null;
+            updateSelection(false);
+        });
+
+        // slider
+        slider
+            .attr("min", minYear)
+            .attr("max", maxYear)
+            .on("input", function() {
+                update(+this.value);
+            });
+
+        update(currentYear);
     });
 })();
