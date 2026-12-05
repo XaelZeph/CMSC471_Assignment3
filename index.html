@@ -4,23 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Children's Outcomes by Parental Income Percentile</title>
- 
+    <title>Life Expectancy and Health Indicators</title>
 
     <link rel="stylesheet" href="css/styles.css">
+
+    <!-- D3 -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Observable Plot -->
+    <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6"></script>
+
+    <!-- TopoJSON -->
+    <script src="https://unpkg.com/topojson-client@3"></script>
+
 </head>
 
 <body>
 
-    <h1>Children's Outcomes by Parental Income Percentile</h1>
-    <div id="slider"></div>
-    <div id="vis"></div>
-    
+    <h1>Life Expectancy and Health Indicators</h1>
 
-    
-    <script src="https://unpkg.com/d3-simple-slider"></script>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="https://unpkg.com/topojson-client@3"></script>
-    <script src="js/script.js"></script>
+    <!-- Other Visualization -->
+    <div id="vis"></div>
+
+    <!-- Correlation Matrix -->
+    <div id="corr_mtx"></div>
+
+    <!-- Star Coordinates -->
+    <div id="star_coord"></div>
+
+    <!-- Year Slider -->
+    <div id="slider"></div>
+
+    <!-- Visualization Scripts -->
+    <script src="js/corr_mtx.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/star_coordinates.js"></script>
+
 </body>
 </html>
