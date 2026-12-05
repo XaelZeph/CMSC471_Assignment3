@@ -16,22 +16,8 @@
 
     <h1>Working Title</h1>
 
-    <div class="controls">
-        <label for="year-slider">Year: <span id="year-label">2000–2015 Avg</span></label>
-        <input id="year-slider" type="range" min="2000" max="2015" step="1" value="2000">
-        <button id="reset-btn" type="button">Return to Averaged Over Years</button>
-    </div>
-
-    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-right: 40px;">
-        <span>
-            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2b6cb0; margin-right: 4px;"></span>
-            Developed
-        </span>
-        <span>
-            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #dd6b20; margin-right: 4px;"></span>
-            Developing
-        </span>
-    </div>
+    <!-- Controls and legend rendered in script.js -->
+    <div id="controls-container"></div>
 
     <div id="grid"></div>
     <div id="tooltip" style="display: none;"></div>

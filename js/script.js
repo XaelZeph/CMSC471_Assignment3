@@ -48,6 +48,58 @@ function isValidPlotValue(field, val) { // filter out NaNs and 0s on excluded fi
   return true;
 }
 
+function renderControls() { // build slider, reset button, and legend before #grid
+  const container = d3.select("#controls-container");
+
+  const controls = container.append("div")
+    .attr("class", "controls");
+
+  const label = controls.append("label")
+    .attr("for", "year-slider");
+
+  label.append("span").text("Year: ");
+  label.append("span")
+    .attr("id", "year-label")
+    .text("2000–2015 Avg");
+
+  controls.append("input")
+    .attr("id", "year-slider")
+    .attr("type", "range")
+    .attr("min", 2000)
+    .attr("max", 2015)
+    .attr("step", 1)
+    .attr("value", 2000);
+
+  controls.append("button")
+    .attr("id", "reset-btn")
+    .attr("type", "button")
+    .text("Return to Averaged Over Years");
+
+  const legend = container.append("div") // status color legend matching circle fills
+    .style("display", "flex")
+    .style("justify-content", "flex-end")
+    .style("align-items", "center")
+    .style("gap", "14px")
+    .style("margin-right", "40px");
+
+  const legendItems = [
+    { label: "Developed", color: "#2b6cb0" },
+    { label: "Developing", color: "#dd6b20" }
+  ];
+
+  legendItems.forEach(item => {
+    const entry = legend.append("span");
+    entry.append("span")
+      .style("display", "inline-block")
+      .style("width", "10px")
+      .style("height", "10px")
+      .style("border-radius", "50%")
+      .style("background", item.color)
+      .style("margin-right", "4px");
+    entry.append("span").text(item.label);
+  });
+}
+
 // updateVis very similar to the lab bubble plot
 function updateVis(rows) {
   if (!rows) return;
@@ -96,6 +148,8 @@ function updateVis(rows) {
 }
 
 function init() {
+  renderControls(); // create controls before loading data so elements exist for listeners
+
   d3.csv("data/Life Expectancy Data.csv").then(data => {
     const numericCols = [
       "Year", "Life expectancy ", "Adult Mortality", "infant deaths",
