@@ -51,18 +51,18 @@
         ];
 
         // debug statements
-        console.log("Total CSV rows:", data.length);
-        console.log("Missing values by variable:");
+        // console.log("Total CSV rows:", data.length);
+        // console.log("Missing values by variable:");
 
         variables.forEach(function(variable) {
             var missing = data.filter(d =>
                 d[variable] == null || d[variable].trim() === ""
             ).length;
 
-            console.log(
-                variable.trim() + ": " + missing +
-                " (" + (missing / data.length * 100).toFixed(2) + "%)"
-            );
+            // console.log(
+            //     variable.trim() + ": " + missing +
+            //     " (" + (missing / data.length * 100).toFixed(2) + "%)"
+            // );
         });
 
         // filter out null values here

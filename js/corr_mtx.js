@@ -15,9 +15,9 @@
 
     async function init() {
         const initial_data = await d3.csv('data/Life Expectancy Data.csv');
-        console.log(initial_data);
+        // console.log(initial_data);
         const data = formatData(initial_data);
-        console.log(data);
+        // console.log(data);
 
         const fields = [
             "life_expectancy",
