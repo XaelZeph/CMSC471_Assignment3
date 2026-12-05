@@ -85,15 +85,20 @@
         var minYear = years[0];
         var maxYear = years[years.length - 1];
         var currentYear = maxYear;
+        angle = (50*Math.PI) / 180 
+        offset = (15 * Math.PI)/180 - (90 * Math.PI)/180
+        var angles = [offset, angle + offset, 2*angle + offset, 3*angle + offset]
+
+        console.log(angles)
 
         // country currently selected (stays selected when the year changes)
         var selectedCountry = null;
         
         function vector_sum_x(d, sum) {
-            let x1 = x1Scale(d.x1) * Math.sin(0 * Math.PI / 2);
-            let x2 = x2Scale(d.x2) * Math.sin(1 * Math.PI / 2);
-            let x3 = x3Scale(d.x3) * Math.sin(2 * Math.PI / 2);
-            let x4 = x4Scale(d.x4) * Math.sin(3 * Math.PI / 2);
+            let x1 = x1Scale(d.x1) * Math.sin(angles[0]);
+            let x2 = x2Scale(d.x2) * Math.sin(angles[1]);
+            let x3 = x3Scale(d.x3) * Math.sin(angles[2]);
+            let x4 = x4Scale(d.x4) * Math.sin(angles[3]);
         
             switch(sum) {
                 case 0: return 0;
@@ -105,10 +110,10 @@
         }
 
         function vector_sum_y(d, sum) {
-            let x1 = x1Scale(d.x1) * Math.cos(0 * Math.PI / 2);
-            let x2 = x2Scale(d.x2) * Math.cos(1 * Math.PI / 2);
-            let x3 = x3Scale(d.x3) * Math.cos(2 * Math.PI / 2);
-            let x4 = x4Scale(d.x4) * Math.cos(3 * Math.PI / 2);
+            let x1 = x1Scale(d.x1) * Math.cos(angles[0]);
+            let x2 = x2Scale(d.x2) * Math.cos(angles[1]);
+            let x3 = x3Scale(d.x3) * Math.cos(angles[2]);
+            let x4 = x4Scale(d.x4) * Math.cos(angles[3]);
         
             switch(sum) {
                 case 0: return 0;
@@ -126,7 +131,7 @@
 
         var x2Scale = d3.scaleSqrt()
             .domain([0, d3.max(dataset, d => d.x2)])
-            .range([0, 200]);
+            .range([0, 300]);
 
         var x3Scale = d3.scaleLinear()
             .domain([0, 100])
@@ -143,22 +148,22 @@
 
         var axis1 = star.append("g")
             .attr("class", "axis 1")
-            .attr("transform", "rotate(-90)")
+            .attr("transform", `rotate(${-90 + (angles[0] * 180)/Math.PI})`)
             .call(d3.axisTop(x1Scale));
 
         var axis2 = star.append("g")
             .attr("class", "axis 2")
-            .attr("transform", "rotate(0)")
+            .attr("transform", `rotate(${-90 + (angles[1] * 180)/Math.PI})`)
             .call(d3.axisTop(x2Scale));
 
         var axis3 = star.append("g")
             .attr("class", "axis 3")
-            .attr("transform", "rotate(90)")
+            .attr("transform", `rotate(${-90 + (angles[2] * 180)/Math.PI})`)
             .call(d3.axisTop(x3Scale));
 
         var axis4 = star.append("g")
             .attr("class", "axis 4")
-            .attr("transform", "rotate(180)")
+            .attr("transform", `rotate(${-90 + (angles[3] * 180)/Math.PI})`)
             .call(d3.axisTop(x4Scale));
 
         annotations.append("text")
