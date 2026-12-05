@@ -43,7 +43,7 @@ const lifeExpectancyData = new Map();
 const developingData = new Map();
 
 // Create the SVG container.
-const svg = d3.select('#vis')
+const svg = d3.select('#map')
     .append("svg")
     .attr("width", width)
     .attr("height", height * 2)
