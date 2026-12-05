@@ -10,7 +10,7 @@
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
 
-  const lifeExp = "Life expectancy "; // keeping weird space from CSV -- will rename
+  const lifeExp = "Life expectancy"; // combine CSV has no space
   const socioeco = [
     "Schooling",
     "Total expenditure",
@@ -112,6 +112,8 @@
       const validRows = rows.filter(
         d => isValidPlotValue(field, d[field]) && Number.isFinite(d[lifeExp])
       );
+
+      console.log(field, "validRows:", validRows.length);
 
       plotGroup.selectAll("circle")
         .data(validRows, d => d.Country)
