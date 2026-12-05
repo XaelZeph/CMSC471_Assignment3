@@ -17,6 +17,13 @@ const socioeco = [
   "GDP"
 ];
 
+// fields where 0 values shouldn't be plotted or pull down the scale
+const zeroExcludedFields = new Set([
+  "Schooling",
+  "Income composition of resources",
+  "GDP"
+]);
+
 const chartLabels = { // better names for the plot titles
   "Schooling": "Schooling (Years)",
   "Total expenditure": "Health Expenditure as % of Total Expenditure",
@@ -35,16 +42,22 @@ function formatVal(val) {
   return Number.isFinite(val) ? val.toFixed(2) : "N/A"; // to 2 decimal places
 }
 
+function isValidPlotValue(field, val) { // filter out NaNs and 0s on excluded fields
+  if (!Number.isFinite(val)) return false;
+  if (zeroExcludedFields.has(field) && val <= 0) return false;
+  return true;
+}
+
 // updateVis very similar to the lab bubble plot
 function updateVis(rows) {
   if (!rows) return;
 
   const tooltip = d3.select("#tooltip");
 
-  charts.forEach(({field, plotGroup, xScale}) => {
-    // drop rows with missing x or y values 
+  charts.forEach(({ field, plotGroup, xScale }) => {
+    // drop rows with missing x/y values, or 0s for schooling, income index, and GDP
     const validRows = rows.filter(
-      d => Number.isFinite(d[field]) && Number.isFinite(d[lifeExp])
+      d => isValidPlotValue(field, d[field]) && Number.isFinite(d[lifeExp])
     );
 
     plotGroup.selectAll("circle")
@@ -84,7 +97,15 @@ function updateVis(rows) {
 
 function init() {
   d3.csv("data/Life Expectancy Data.csv").then(data => {
-    const numericCols = ["Year", "Life expectancy ", "Adult Mortality", "infant deaths", "Alcohol", "percentage expenditure", "Hepatitis B", "Measles ", " BMI ", "under-five deaths ", "Polio", "Total expenditure", "Diphtheria ", " HIV/AIDS", "GDP", "Population", " thinness  1-19 years", " thinness 5-9 years", "Income composition of resources", "Schooling"];
+    const numericCols = [
+      "Year", "Life expectancy ", "Adult Mortality", "infant deaths",
+      "Alcohol", "percentage expenditure", "Hepatitis B", "Measles ",
+      " BMI ", "under-five deaths ", "Polio", "Total expenditure",
+      "Diphtheria ", " HIV/AIDS", "GDP", "Population",
+      " thinness  1-19 years", " thinness 5-9 years",
+      "Income composition of resources", "Schooling"
+    ];
+
     data.forEach(d => { // convert appropriate data to numeric; NaN if string is empty
       numericCols.forEach(col => {
         d[col] = d[col] === "" ? NaN : +d[col];
@@ -116,7 +137,7 @@ function init() {
 
     // create a common y scale for all 4 plots based on range of life expectancy across dataset
     const allLifeExp = [
-        // https://www.w3schools.com/jsref/jsref_array_spread.asp
+      // https://www.w3schools.com/jsref/jsref_array_spread.asp
       ...data.map(d => d[lifeExp]), // pull all life exps from original rows
       ...avgOverYears.map(d => d[lifeExp]) // same but from averages
     ].filter(Number.isFinite);
@@ -145,7 +166,7 @@ function init() {
       const allX = [ // same logic as allLifeExp but for the socioeconomic factors
         ...data.map(d => d[field]),
         ...avgOverYears.map(d => d[field])
-      ].filter(v => Number.isFinite(v) && (field !== "GDP" || v > 0)); // remove 0s for GDP since log can't take 0
+      ].filter(v => isValidPlotValue(field, v)); // drop 0s on excluded fields so scale isn't pulled down
 
       const xScale = (field === "GDP" ? d3.scaleLog() : d3.scaleLinear()) // assign log to GDP; linear otherwise
         .domain(d3.extent(allX))
@@ -159,7 +180,7 @@ function init() {
       plotGroup.append("g")
         .attr("class", "x-axis")
         .attr("transform", `translate(0, ${innerHeight})`)
-        .call(d3.axisBottom(xScale));
+        .call(xAxis); // use xAxis so GDP log ticks apply
 
       plotGroup.append("g")
         .attr("class", "y-axis")
