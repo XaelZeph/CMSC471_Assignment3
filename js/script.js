@@ -155,7 +155,7 @@
 
     d3.csv("data/Life Expectancy Data.csv").then(data => {
       const numericCols = [
-        "Year", "Life expectancy ", "Adult Mortality", "infant deaths",
+        "Year", lifeExp, "Adult Mortality", "infant deaths",
         "Alcohol", "percentage expenditure", "Hepatitis B", "Measles ",
         " BMI ", "under-five deaths ", "Polio", "Total expenditure",
         "Diphtheria ", " HIV/AIDS", "GDP", "Population",
