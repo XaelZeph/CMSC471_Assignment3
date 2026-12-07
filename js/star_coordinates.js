@@ -28,13 +28,13 @@
 
     var outerSvg = d3.select("#star_coord").append("svg")
         .attr("width", width + margin.left + margin.right)     // i.e., 800 again 
-        .attr("height", height + margin.top + margin.bottom);  // i.e., 300 again
+        .attr("height", height - 100 + margin.top + margin.bottom);  // i.e., 200 again
 
     var svg = outerSvg.append("g");                            // g is a group
 
     var star = svg.append("g")
         //.attr("transform", "translate(" + margin.left + "," + margin.top + ")");   
-        .attr("transform", "translate(580, 350)");                                                 
+        .attr("transform", "translate(580, 500)");                                                 
 
     var annotations = svg.append("g")
         .attr("transform", "translate(500, 400)");
@@ -86,14 +86,20 @@
         var maxYear = years[years.length - 1];
         var currentYear = maxYear;
 
+        // uhhh the angles for star coordinates
+        angle = (50*Math.PI) / 180 
+        offset = (15 * Math.PI)/180 - (90 * Math.PI)/180
+        var angles = [offset, angle + offset, 2*angle + offset, 3*angle + offset]
+
+
         // country currently selected (stays selected when the year changes)
         var selectedCountry = null;
         
         function vector_sum_x(d, sum) {
-            let x1 = x1Scale(d.x1) * Math.sin(0 * Math.PI / 2);
-            let x2 = x2Scale(d.x2) * Math.sin(1 * Math.PI / 2);
-            let x3 = x3Scale(d.x3) * Math.sin(2 * Math.PI / 2);
-            let x4 = x4Scale(d.x4) * Math.sin(3 * Math.PI / 2);
+            let x1 = x1Scale(d.x1) * Math.sin(angles[0]);
+            let x2 = x2Scale(d.x2) * Math.sin(angles[1]);
+            let x3 = x3Scale(d.x3) * Math.sin(angles[2]);
+            let x4 = x4Scale(d.x4) * Math.sin(angles[3]);
         
             switch(sum) {
                 case 0: return 0;
@@ -105,10 +111,10 @@
         }
 
         function vector_sum_y(d, sum) {
-            let x1 = x1Scale(d.x1) * Math.cos(0 * Math.PI / 2);
-            let x2 = x2Scale(d.x2) * Math.cos(1 * Math.PI / 2);
-            let x3 = x3Scale(d.x3) * Math.cos(2 * Math.PI / 2);
-            let x4 = x4Scale(d.x4) * Math.cos(3 * Math.PI / 2);
+            let x1 = x1Scale(d.x1) * Math.cos(angles[0]);
+            let x2 = x2Scale(d.x2) * Math.cos(angles[1]);
+            let x3 = x3Scale(d.x3) * Math.cos(angles[2]);
+            let x4 = x4Scale(d.x4) * Math.cos(angles[3]);
         
             switch(sum) {
                 case 0: return 0;
@@ -137,35 +143,62 @@
             .range([0, 300]);
 
         let axis1Generator = d3.axisTop(x1Scale);
-        let axis2Generator = d3.axisTop(x2Scale);
+        let axis2Generator = d3.axisTop(x2Scale).ticks(4);
         let axis3Generator = d3.axisTop(x3Scale);
         let axis4Generator = d3.axisTop(x4Scale);
 
         var axis1 = star.append("g")
             .attr("class", "axis 1")
-            .attr("transform", "rotate(-90)")
-            .call(d3.axisTop(x1Scale));
+            .attr("transform", `rotate(${-90 + (angles[0] * 180)/Math.PI})`)
+            .call(axis1Generator);
+
+
+        axis1.select(".tick").remove()
+
+        axis1.selectAll("text")
+            .attr("dx", "0em")
+            .attr("dy", "2.6em")
+            .attr("transform", "rotate(180)");
 
         var axis2 = star.append("g")
             .attr("class", "axis 2")
-            .attr("transform", "rotate(0)")
-            .call(d3.axisTop(x2Scale));
+            .attr("transform", `rotate(${-90 + (angles[1] * 180)/Math.PI})`)
+            .call(axis2Generator);
+
+
+        axis2.selectAll("text")
+                .style("text-anchor", "end")
+                .attr("dx", "-0.8em")
+                .attr("dy", "1.2em")
+                .attr("transform", "rotate(90)");
 
         var axis3 = star.append("g")
             .attr("class", "axis 3")
-            .attr("transform", "rotate(90)")
-            .call(d3.axisTop(x3Scale));
+            .attr("transform", `rotate(${-90 + (angles[2] * 180)/Math.PI})`)
+            .call(axis3Generator);
+
+        axis3.select(".tick").remove()
 
         var axis4 = star.append("g")
             .attr("class", "axis 4")
-            .attr("transform", "rotate(180)")
-            .call(d3.axisTop(x4Scale));
+            .attr("transform", `rotate(${-90 + (angles[3] * 180)/Math.PI})`)
+            .call(axis4Generator);
+
+        axis4.selectAll("line")
+                .style("text-anchor", "end")
+                .attr("transform", "rotate(180)");
+
+        axis4.selectAll("text")
+                .style("text-anchor", "end")
+                .attr("dx", ".6em")
+                .attr("dy", "2.6em");
+
+        axis4.select(".tick").remove()
 
         annotations.append("text")
             .attr("class", "HIV/AIDS deaths")
             .attr("y", (315))
-            .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + -50 + ',' + -650 + ')')
+            .attr('transform', 'translate(' + -650 + ',' + -50 + ') rotate(-75)')
             .text("HIV/AIDS deaths")
             .style('fill', '#FB495D')
             .style('stroke', 'black')
@@ -175,8 +208,7 @@
         annotations.append("text")
             .attr("class", "Measles reported cases")
             .attr("y", (315))
-            .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + 290 + ',' + -370 + ')')
+            .attr('transform', 'translate(' + -300 + ',' + -550 + ') rotate(-25)')
             .text("Measles reported cases")
             .style('fill', '#0C2C84')
             .style('stroke', 'black')
@@ -188,7 +220,7 @@
             .attr("class", "Polio unvaccinated rate")
             .attr("y", (315))
             .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + -15 + ',' + -125 + ')')
+            .attr('transform', 'translate(' + 350 + ',' + -610 + ') rotate(25)')
             .text("Polio unvaccinated rate")
             .style('fill', '#FEB24C')
             .style('stroke', 'black')
@@ -199,7 +231,7 @@
             .attr("class", "Diphtheria unvaccinated rate")
             .attr("y", (315))
             .attr("transform", "rotate(0)")
-            .attr('transform', 'translate(' + -295 + ',' + -350 + ')')
+            .attr('transform', 'translate(' + 800 + ',' + -175 + ') rotate(75)')
             .text("Diphtheria unvaccinated rate")
             .style('fill', '#BEAED4')
             .style('stroke', 'black')
@@ -211,8 +243,8 @@
             .range(["#377EB8", "#E69F00"]);
 
         var countryInfo = annotations.append("text")
-            .attr("x", 0)
-            .attr("y", 350)
+            .attr("x", 75)
+            .attr("y", 200)
             .attr("text-anchor", "middle")
             .style("font-size", "16px")
             .style("font-weight", "bold")
