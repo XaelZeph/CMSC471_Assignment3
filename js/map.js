@@ -11,6 +11,7 @@
     rename = new Map([
     ["Antigua and Barbuda", "Antigua and Barb."],
     ["Bolivia (Plurinational State of)", "Bolivia"],
+    ["United Kingdom of Great Britain and Northern Ireland", "United Kingdom"],
     ["Bosnia and Herzegovina", "Bosnia and Herz."],
     ["Brunei Darussalam", "Brunei"],
     ["Central African Republic", "Central African Rep."],
@@ -33,7 +34,7 @@
     ["South Sudan", "S. Sudan"],
     ["Swaziland", "eSwatini"],
     ["Syrian Arab Republic", "Syria"],
-    ["The former Yugoslav Republic of Macedonia", "Macedonia"],
+    ["The former Yugoslav republic of Macedonia", "Macedonia"],
     // ["Tuvalu", ?],
     ["United Republic of Tanzania", "Tanzania"],
     ["Venezuela (Bolivarian Republic of)", "Venezuela"],
@@ -137,6 +138,7 @@
                 
                 svg.selectAll(".countries-left").attr("transform", `translate(${0- offset}, 0)`)
                 svg.selectAll(".countries-right").attr("transform", `translate(${0 + offset} ,0)`)
+                svg.selectAll(".countries-undefined").attr('opacity', `${1 - movementPercentage * 4}`)
             });
 
         d3.select('#slider')
@@ -175,13 +177,17 @@
 
         // Add a path for each country and color it according te this data.
         // if developed (===1), move it left, if developing (===0), move to the right
+        // countries.features.forEach(d => {
+        //     console.log(developingData.get(d.properties.name))
+        // })
         svg.append("g")
             .selectAll("path")
             .data(countries.features)
             .join("path")
-                .attr("fill", d => color(valuemap.get(d.properties.name)))
+                .attr("fill", d => (developingData.get(d.properties.name)=== undefined ? 'white' :color(valuemap.get(d.properties.name))))
+                .attr("stroke", d => (developingData.get(d.properties.name)=== undefined ? 'black' : "none"))
                 .attr("d", path)
-                .attr("class", d=>(developingData.get(d.properties.name)===1 ? "countries-left":"countries-right"))
+                .attr("class", d=> (developingData.get(d.properties.name)=== undefined ? "countries-undefined": (developingData.get(d.properties.name)===1 ? "countries-left":"countries-right")))
             .append("title")
                 .text(d => `${d.properties.name}\n${valuemap.get(d.properties.name)}`);
 
