@@ -28,7 +28,9 @@
 
     var outerSvg = d3.select("#star_coord").append("svg")
         .attr("width", width + margin.left + margin.right)     // i.e., 800 again 
-        .attr("height", height - 100 + margin.top + margin.bottom);  // i.e., 200 again
+        .attr("height", height - 100 + margin.top + margin.bottom)
+        .attr("viewBox", [0, 0, width, height])
+        .attr("style", "max-width: 100%; height: auto;");  // i.e., 200 again
 
     var svg = outerSvg.append("g");                            // g is a group
 
