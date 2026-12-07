@@ -1,7 +1,7 @@
 (function () {
     const margin = {top: 20, right: 45, bottom: 20, left: 45};
 
-    const width = 700;
+    const width = 1200;
     const height = width / 2 + margin.top + margin.bottom;
 
     const innerWidth = width - margin.left - margin.right;
@@ -47,9 +47,9 @@
     const svg = d3.select('#map')
         .append("svg")
         .attr("width", width)
-        .attr("height", height * 2)
-        .attr("viewBox", [0, 0, width, height * 2])
-        .attr("style", "max-width: 100%; height: auto;");
+        .attr("height", height)
+        .attr("viewBox", [0, 0, width, height])
+        .attr("style", "max-width: 100%; height: auto;")
 
     window.addEventListener("load", init);
 
@@ -103,9 +103,8 @@
 
     function updateVis() {
 
-        drawEarth(lifeExpectancyData, d3.interpolateYlGnBu, 0, 0, 200, 0)
+        drawEarth(lifeExpectancyData, d3.interpolateYlGnBu, 200)
 
-        drawEarth(developingData, d3.interpolateYlOrRd, 0, 1, 1000, height - margin.top)
     }
 
 
@@ -121,7 +120,7 @@
         let slider = d3
             .sliderHorizontal()
             .min(0) // setup the range
-            .max(.898) // setup the range
+            .max(.5) // setup the range
             .step(.001)
             .width(innerWidth)  // Widen the slider if needed
             .displayValue(false)
@@ -133,12 +132,11 @@
                 console.log(val)
 
                 movementPercentage = +val // Update the %
-                opacityOffset = 1-val + .4
 
-                offset = height / 2 * movementPercentage
+                offset = width / 2 * movementPercentage
                 
-                svg.selectAll(".countries-0").attr("transform", `translate(0,${margin.top + (innerHeight * 0) + offset})`).style("opacity", opacityOffset+.3)
-                svg.selectAll(".countries-1").attr("transform", `translate(0,${margin.top + (innerHeight * 0) - offset})`).style("opacity", opacityOffset-.2)
+                svg.selectAll(".countries-left").attr("transform", `translate(${0- offset}, 0)`)
+                svg.selectAll(".countries-right").attr("transform", `translate(${0 + offset} ,0)`)
             });
 
         d3.select('#slider')
@@ -151,10 +149,10 @@
     }
 
 
-    function drawEarth(valuemap, colortype, projectionYOffset, index, tick, legendOffset) {
-        const sideOffset = 20
+    function drawEarth(valuemap, colortype, tick) {
+        const sideOffset = width/4
         // Fit the projection.
-        const projection = d3.geoEqualEarth().fitExtent([[sideOffset, margin.top + (innerHeight * index) + projectionYOffset], [width - sideOffset, margin.top + innerHeight * (index + 1) + projectionYOffset]], {type: "Sphere"});
+        const projection = d3.geoEqualEarth().fitExtent([[sideOffset, margin.top], [width - sideOffset, margin.top + innerHeight]], {type: "Sphere"});
         const path = d3.geoPath(projection);
 
         // Index the values and create the color scale.
@@ -163,40 +161,56 @@
         // Add a white sphere with a black border.
         svg.append("path")
             .datum({type: "Sphere"})
-            .attr("class", `countries-${index}`)
+            .attr("class", `countries-left`)
+            .attr("fill", "white")
+            .attr("stroke", "currentColor")
+            .attr("d", path);
+
+        svg.append("path")
+            .datum({type: "Sphere"})
+            .attr("class", `countries-right`)
             .attr("fill", "white")
             .attr("stroke", "currentColor")
             .attr("d", path);
 
         // Add a path for each country and color it according te this data.
+        // if developed (===1), move it left, if developing (===0), move to the right
         svg.append("g")
-            .attr("class", `countries-${index}`)
             .selectAll("path")
             .data(countries.features)
             .join("path")
                 .attr("fill", d => color(valuemap.get(d.properties.name)))
                 .attr("d", path)
+                .attr("class", d=>(developingData.get(d.properties.name)===1 ? "countries-left":"countries-right"))
             .append("title")
                 .text(d => `${d.properties.name}\n${valuemap.get(d.properties.name)}`);
 
         // Add a white mesh.
         svg.append("path")
             .datum(countrymesh)
-            .attr("class", `countries-${index}`)
+            .attr("class", `countries-left`)
+            .attr("fill", "none")
+            .attr("stroke", "white")
+            .attr("d", path);
+        
+        // we're splitting it in half, so we need a white mesh that goes to the right
+        svg.append("path")
+            .datum(countrymesh)
+            .attr("class", `countries-right`)
             .attr("fill", "none")
             .attr("stroke", "white")
             .attr("d", path);
 
         // draw legend
-        drawLegend(color, tick, index, legendOffset)
+        drawLegend(color, tick)
     }
 
-    function drawLegend(colorScale, tick, index, legendOffset) {
+    function drawLegend(colorScale, tick) {
         // legend
         barHeight = 10
         axisBottom = g => g
         .attr("class", `x-axis`)
-        .attr("transform", `translate(0,${margin.top/2 + (index * innerHeight) + legendOffset})`)
+        .attr("transform", `translate(0,${margin.top/2})`)
         .call(d3.axisBottom(axisScale)
             .ticks(width / tick)
             .tickSize(-barHeight))
@@ -208,7 +222,7 @@
         const defs = svg.append("defs");
 
         const linearGradient = defs.append("linearGradient")
-            .attr("id", `linear-gradient-${index}`);
+            .attr("id", `linear-gradient`);
 
         linearGradient.selectAll("stop")
         .data(colorScale.ticks().map((t, i, n) => ({ offset: `${100*i/n.length}%`, color: colorScale(t) })))
@@ -217,12 +231,12 @@
         .attr("stop-color", d => d.color);
 
         svg.append('g')
-        .attr("transform", `translate(0,${margin.top/2 + (index * innerHeight) + legendOffset - barHeight})`)
+        .attr("transform", `translate(0,${margin.top/2 - barHeight})`)
         .append("rect")
         .attr('transform', `translate(${margin.left}, 0)`)
         .attr("width", width/2 - margin.right - margin.left)
         .attr("height", barHeight)
-        .style("fill", `url(#linear-gradient-${index})`);
+        .style("fill", `url(#linear-gradient)`);
 
         svg.append('g')
         .call(axisBottom);
