@@ -41,6 +41,19 @@
     var annotations = svg.append("g")
         .attr("transform", "translate(500, 400)");
 
+    enclosure = star.append("ellipse");
+    
+    enclosure
+        .attr("cx", 35)     
+        .attr("cy", -5) 
+        .attr("rx", 35)  
+        .attr("ry", 20)
+        .attr("fill", "#377eb853")
+        .attr("stroke", "#377EB8")
+        .attr("transform", "rotate(-45)");
+
+    
+
     d3.csv("data/Life Expectancy Data.csv").then(function(data) {
 
         // Variables used in Star Coordinates
@@ -221,7 +234,6 @@
         annotations.append("text")
             .attr("class", "Polio unvaccinated rate")
             .attr("y", (315))
-            .attr("transform", "rotate(0)")
             .attr('transform', 'translate(' + 350 + ',' + -610 + ') rotate(25)')
             .text("Polio unvaccinated rate")
             .style('fill', '#FEB24C')
@@ -232,7 +244,6 @@
         annotations.append("text")
             .attr("class", "Diphtheria unvaccinated rate")
             .attr("y", (315))
-            .attr("transform", "rotate(0)")
             .attr('transform', 'translate(' + 800 + ',' + -175 + ') rotate(75)')
             .text("Diphtheria unvaccinated rate")
             .style('fill', '#BEAED4')
@@ -342,6 +353,8 @@
                     selectedCountry = d.country;
                     updateSelection(true);
                 });
+            
+            enclosure.lower();
 
             // hover tooltip
             entered.append("title");
@@ -383,6 +396,8 @@
                 .text(status)
                 .style("font-size", "14px");
         });
+
+        enclosure.lower()
 
         // click on empty space to deselect
         outerSvg.on("click", function() {

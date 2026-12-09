@@ -93,6 +93,16 @@ button {
     margin: 0 auto;
 }
 
+.v {
+    width: 1200px;
+    margin: 0 auto;
+}
+
+.v2 {
+    width: 800px;
+    margin: 0 auto;
+}
+
 #grid > div {
     min-width: 0;
 }
