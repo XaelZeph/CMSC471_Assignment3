@@ -1,6 +1,7 @@
 /* Reset default styles */
 * {
     font-family: Arial, sans-serif;
+    margin: 0px auto;
 }
 
 p {
@@ -11,7 +12,7 @@ p {
 
 /* Container styling for layout */
 .container {
-    max-width: 1000px;
+    max-width: 90%;
     margin: 2rem auto;
     font-family: Arial, sans-serif;
 }
@@ -94,12 +95,17 @@ button {
 }
 
 .v {
-    width: 1200px;
+    width: 1100px;
     margin: 0 auto;
 }
 
 .v2 {
     width: 800px;
+    margin: 0 auto;
+}
+
+.v3 {
+    width: 1200px;
     margin: 0 auto;
 }
 

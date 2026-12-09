@@ -1,8 +1,8 @@
 (function () {
-    const margin = {top: 20, right: 45, bottom: 20, left: 45};
+    const margin = {top: 30, right: 45, bottom: 20, left: 45};
 
-    const width = 1200;
-    const height = width / 2 + margin.top + margin.bottom;
+    const width = 1100;
+    const height = width / 3 + margin.top + margin.bottom;
 
     const innerWidth = width - margin.left - margin.right;
     const innerHeight = height - margin.top - margin.bottom;

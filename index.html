@@ -23,25 +23,65 @@
 
 <body>
 
-    <h1>Working Title</h1>
+    <div class="container">
+        <h1>Exploring Life Expectancy in Context</h1>
+        <br>
+
+    <p>
+        The labels “developed” and “developing” have been used for several decades to categorize countries based on economic strength. While this classification provides a high-level overview of economic standing, it fails to capture the broader nuanced context behind differences in life expectancy across countries. Through the following interactive visualizations, we encourage you to explore life expectancy through the combined lenses of economic status, health indicators, and social and economic factors. Where do you see the strongest connections, and do you notice any surprising exceptions?
+    </p>
+    <p>
+        The choropleth map below uses a sequential color scale to encode life expectancy. How well do you think economic status alone can reflect life expectancy? Drag the slider to the right to watch the map split, leaving developed countries on the left side of the screen and developing countries on the right. As expected, the majority of developing countries are lighter shades of blue or green. Countries filled with white with black borders were not sampled in the dataset. Two notable outliers, Canada and France, challenge our initial assumptions: in this dataset, they are considered to be “developing,” but they have two of the highest life expectancies out of all countries included. Because the designation of status for a certain country can differ across organizations, it is important to study other factors as well – whether or not they are tied strongly to status.
+    </p>
+    </div>
+
+    
 
     <!-- map Xael -->
     <div id="slider" class="v"></div>
     <div id="map" class="v"></div>
 
+    <div class="container">
+        <p>Let’s first explore disease-specific metrics to see how countries’ overall health is reflected across multiple issues. This star coordinates chart assigns these axes: HIV/AIDS deaths, measles cases, and unvaccinated rates for polio and diphtheria. Each dot represents a country, and its position is determined by adding the values for the metrics along their axes’ directions. Click on any dot to see the “path” (combination of values) that led to it. Notice that countries tend to cluster by status. We’ve enclosed the developed country cluster with a blue ellipse. 
+</p>
+
+    </div>
+
+    
+
     <!-- Star Coordinates -->
-    <div id="star_coord" class="v"></div>
+    <div id="star_coord" class="v3"></div>
+
+
+    <div class="container">
+    <p>The correlation matrix below shows the relationship between life expectancy itself and several health indicators, including child deaths, HIV/AIDS deaths, measles cases, and immunization coverage for hepatitis B, polio, and diphtheria. It identifies which factors are correlated to life expectancy and related to each other. There are positive correlations between immunization coverage and life expectancy, and negative correlations between life expectancy with HIV/AIDS and measles. The negative correlation is especially strong between HIV/AIDS deaths and life expectancy.</p>
+    
+    <br>
+    <p><h1>
+        Correlation Between Life Expectancy and Health Indicators
+    </h1></p>
+</div>
 
     <!-- Correlation Matrix -->
-    <h1>
-        Correlation Between Life Expectancy and Health Indicators
-    </h1>
+    
     <div id="corr_mtx" class="v2"></div>
+
+    <div class="container">
+        <p>Beyond health-related factors like disease rates and immunization coverage, several social and economic factors are positively correlated with life expectancy. Here, we examine four key factors tracked by the United Nations (UN): schooling, health expenditure, income index, and GDP per capita. 
+</p>
+<p>Each dot represents a country, with blue representing developed status and orange representing developing status. Hover over any dot to get an overview of the country’s name and stats. Use the slider to see how countries have progressed over time, or return to the averaged view to see their 2000-2015 averages. Which factor(s) appear to be most strongly correlated with life expectancy, and which ones have remained most stagnant over time? Where do you see the largest gap between developed and developing countries?
+</p>
+    </div>
 
     <!-- Ankita scatterplots -->
     <div id="controls-container"></div>
     <div id="grid"></div>
     <div id="tooltip" style="display: none;"></div>
+
+    <div class="container">
+        <p>Although these scatterplots don’t (and can’t) prove causation, it is worth examining significant associations to explore which factors organizations should direct their attention toward, whether through formal study or awareness campaigns.
+</p>
+    </div>
 
     <!-- Visualization Scripts -->
     <script src="js/corr_mtx.js"></script>

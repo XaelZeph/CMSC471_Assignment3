@@ -7,7 +7,7 @@
     // actual drawing leaves a margin around
     // width and height are the size of the actual drawing
     //
-    var width = 1200 - margin.left - margin.right;
+    var width = 1000 - margin.left - margin.right;
     var height = 800 - margin.top - margin.bottom;
 
     // slider + year label sit above the svg
