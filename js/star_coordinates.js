@@ -145,9 +145,9 @@
             .domain([0, d3.max(dataset, d => d.x1)])
             .range([0, 300]);
 
-        var x2Scale = d3.scaleSqrt()
+        var x2Scale = d3.scaleLinear()
             .domain([0, d3.max(dataset, d => d.x2)])
-            .range([0, 200]);
+            .range([0, 300]);
 
         var x3Scale = d3.scaleLinear()
             .domain([0, 100])
