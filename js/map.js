@@ -216,7 +216,7 @@
         barHeight = 10
         axisBottom = g => g
         .attr("class", `x-axis`)
-        .attr("transform", `translate(0,${margin.top/2})`)
+        .attr("transform", `translate(0,${margin.top/2 + 15})`)
         .call(d3.axisBottom(axisScale)
             .ticks(width / tick)
             .tickSize(-barHeight))
@@ -237,13 +237,20 @@
         .attr("stop-color", d => d.color);
 
         svg.append('g')
-        .attr("transform", `translate(0,${margin.top/2 - barHeight})`)
+        .attr("transform", `translate(0,${margin.top/2 + 5})`)
         .append("rect")
         .attr('transform', `translate(${margin.left}, 0)`)
         .attr("width", width/2 - margin.right - margin.left)
         .attr("height", barHeight)
         .style("fill", `url(#linear-gradient)`);
 
+        svg.append("text")
+            .attr("x", width / 12)
+            .attr("y", margin.top / 2)
+            .attr("text-anchor", "middle")
+            .attr("font-size", "14px")
+            .attr("font-weight", "bold")
+            .text("Life Expectancy");
         svg.append('g')
         .call(axisBottom);
     }
