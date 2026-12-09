@@ -1,7 +1,7 @@
 /* Reset default styles */
 * {
     font-family: Arial, sans-serif;
-    margin: 0px auto;
+    /* margin: 0px auto; */
 }
 
 p {
