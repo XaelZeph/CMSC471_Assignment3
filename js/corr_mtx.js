@@ -98,10 +98,7 @@
             })
             ]
         });
-        // title
-        const title = document.createElement("h1");
-        title.textContent = "Correlation Between Life Expectancy and Health Indicators";
-        title.style.cssText = "font-size:26px; margin:0 0 0px 0;";
+
 
         // legend directly under the title
         const legend = chart.legend("color", {
@@ -117,7 +114,7 @@
         chart.style.marginBottom = "0px";
         
         const vis = document.querySelector("#corr_mtx");
-        vis.append(title, legend, chart);
+        vis.append(legend, chart);
     }
 
     function formatData(data) {
