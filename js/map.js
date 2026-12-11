@@ -8,6 +8,7 @@
     const innerHeight = height - margin.top - margin.bottom;
 
 
+    // used to rename country names used inside of Life Expectancy Data.csv for d3's country naming conventoin 
     rename = new Map([
     ["Antigua and Barbuda", "Antigua and Barb."],
     ["Bolivia (Plurinational State of)", "Bolivia"],
@@ -41,6 +42,7 @@
     ["Viet Nam", "Vietnam"]
     ])
 
+    // the filtered data for each map
     const lifeExpectancyData = new Map();
     const developingData = new Map();
 
@@ -54,6 +56,7 @@
 
     window.addEventListener("load", init);
 
+    // load in data
     async function init() {
         // LOAD DATA 
         data = (await d3.csv('data/Life Expectancy Data.csv')).map(d => ({cn: rename.get(d.Country) || d.Country, lifeExpectancy: d['Life expectancy'] === '' ? NaN : + d['Life expectancy']}))
@@ -61,29 +64,32 @@
 
         // console.log("dataloaded:", data)
 
+        // get unique country names (for further filtering below)
         const uniqueCountries = [...new Set(data.map(d => d.cn))];
 
         // console.log(uniqueCountries)
 
         uniqueCountries.forEach(n => {
             // filter by country name
-            const countryRow = data.filter(d => d.cn === n);
-            const devcRow = devData.filter(d => d.cn === n);
+            const lifeExpCountryRow = data.filter(d => d.cn === n);
+            const developingCountryRow = devData.filter(d => d.cn === n);
             
-            numbersOnly = countryRow.filter(item => !Number.isNaN(item))
+            // formatting life expectancy
+            // make sure NaN is not included
+            numbersOnly = lifeExpCountryRow.filter(item => !Number.isNaN(item))
         
             // calc average life expectancy of those years of a particular country
             const average = d3.mean(numbersOnly, d => d.lifeExpectancy);
-
-            // calc if averaging developing and indevelopment
-            const devAvg = d3.mean(devcRow, d=>d.status)
             
             lifeExpectancyData.set(n, average)
 
+            // formatting developing country data
+            // calc if averaging developing and indevelopment
+            const devAvg = d3.mean(developingCountryRow, d=>d.status)
+
             developingData.set(n, devAvg)
 
-            console.log(n, devAvg)
-
+            // console.log(n, devAvg)
             // console.log(n, numbersOnly)
 
         })
@@ -92,16 +98,16 @@
         // console.log("names loaded:", lifeExpectancyData.name);
         // console.log("life loaded:", lifeExpectancyData.lifeExpectancy);
 
+        // getting json for mapping information (positions for countries + mesh)
         const world = await d3.json('data/countries-50m.json');
         countries = topojson.feature(world, world.objects.countries)
-
         countrymesh = topojson.mesh(world, world.objects.countries, (a, b) => a !== b)
 
         updateVis()
         setupSelector()
     }
 
-
+    // draws our earth with a sepecified color + tick offset
     function updateVis() {
 
         drawEarth(lifeExpectancyData, d3.interpolateYlGnBu, 200)
@@ -131,11 +137,13 @@
             // this is what adds the dynamic transformations to APPLY to graph (otherwise slider moves, but doesn't affect anything)
             .on('onchange', (val) => {
                 console.log(val)
-
-                movementPercentage = +val // Update the %
+                
+                // calculates movement percentage + opacity for Nan Countries
+                movementPercentage = +val 
 
                 offset = width / 2 * movementPercentage
                 
+                // separates developing and developed counries 
                 svg.selectAll(".countries-left").attr("transform", `translate(${0- offset}, 0)`)
                 svg.selectAll(".countries-right").attr("transform", `translate(${0 + offset} ,0)`)
                 svg.selectAll(".countries-undefined").attr('opacity', `${1 - movementPercentage * 4}`)
@@ -160,14 +168,14 @@
         // Index the values and create the color scale.
         const color = d3.scaleSequential(d3.extent(valuemap.values()), colortype);
 
-        // Add a white sphere with a black border.
+        // Add a white sphere with a black border. 
+        // (create duplicate, so after separating developing and developed, there's one for each)
         svg.append("path")
             .datum({type: "Sphere"})
             .attr("class", `countries-left`)
             .attr("fill", "white")
             .attr("stroke", "currentColor")
             .attr("d", path);
-
         svg.append("path")
             .datum({type: "Sphere"})
             .attr("class", `countries-right`)
@@ -192,14 +200,13 @@
                 .text(d => `${d.properties.name}\n${valuemap.get(d.properties.name)}`);
 
         // Add a white mesh.
+        // (create duplicate, so after separating developing and developed, there's one for each)
         svg.append("path")
             .datum(countrymesh)
             .attr("class", `countries-left`)
             .attr("fill", "none")
             .attr("stroke", "white")
             .attr("d", path);
-        
-        // we're splitting it in half, so we need a white mesh that goes to the right
         svg.append("path")
             .datum(countrymesh)
             .attr("class", `countries-right`)
@@ -214,6 +221,8 @@
     function drawLegend(colorScale, tick) {
         // legend
         barHeight = 10
+
+        // the bottom axis to show scale of color gradient
         axisBottom = g => g
         .attr("class", `x-axis`)
         .attr("transform", `translate(0,${margin.top/2 + 15})`)
@@ -227,15 +236,16 @@
 
         const defs = svg.append("defs");
 
+        // create linear gradient using assigned colorscale
         const linearGradient = defs.append("linearGradient")
             .attr("id", `linear-gradient`);
-
         linearGradient.selectAll("stop")
         .data(colorScale.ticks().map((t, i, n) => ({ offset: `${100*i/n.length}%`, color: colorScale(t) })))
         .enter().append("stop")
         .attr("offset", d => d.offset)
         .attr("stop-color", d => d.color);
 
+        // append color to g
         svg.append('g')
         .attr("transform", `translate(0,${margin.top/2 + 5})`)
         .append("rect")
@@ -244,6 +254,7 @@
         .attr("height", barHeight)
         .style("fill", `url(#linear-gradient)`);
 
+        // append the bottom axis to g
         svg.append("text")
             .attr("x", width / 12)
             .attr("y", margin.top / 2)
