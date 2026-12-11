@@ -1,7 +1,5 @@
-(function () {
-  const margin = { top: 40, right: 45, bottom: 60, left: 60 };
-
-  const totalWidth = 1000;
+(function () { // while debugging, decided to wrap whole thing in a function to prevent clashing variables with teammates' other scripts
+  const margin = {top: 40, right: 45, bottom: 60, left: 60};
 
   // Larger SVG coordinate space for bigger plots inside each 2x2 cell
   const width = 1000;
@@ -32,14 +30,15 @@
     "GDP": "GDP per Capita (USD)"
   };
 
-  let charts = []; // stores { field, plotGroup, xScale } for each scatterplot
+  // keep vars at this level so that updateVis() can redraw all plots easily
+  let charts = []; // stores {field, plotGroup, xScale} for each scatterplot
   let yScale; // shared life expectancy y-scale across all 4 plots
 
   function avgField(rows, field) {
     return d3.mean(rows, d => d[field]);
   }
 
-  function formatVal(val) {
+  function formatValue(val) {
     return Number.isFinite(val) ? val.toFixed(2) : "N/A"; // to 2 decimal places
   }
 
@@ -83,9 +82,9 @@
       .style("gap", "14px")
       .style("margin-right", "40px");
 
-    const legendItems = [
-      { label: "Developed", color: "#2b6cb0" },
-      { label: "Developing", color: "#dd6b20" }
+    const legendItems = [ // for mapping econ. status to color (blue = developed, orange = developing)
+      {label: "Developed", color: "#2b6cb0"},
+      {label: "Developing", color: "#dd6b20"}
     ];
 
     legendItems.forEach(item => {
@@ -101,19 +100,19 @@
     });
   }
 
-  // updateVis very similar to the lab bubble plot
+  // updateVis very similar to the lab bubble plot. here only redraws the points + tooltips since axes (names and ranges) are fixed for this viz
   function updateVis(rows) {
     if (!rows) return;
 
     const tooltip = d3.select("#tooltip");
 
-    charts.forEach(({ field, plotGroup, xScale }) => {
+    charts.forEach(({field, plotGroup, xScale}) => {
       // drop rows with missing x/y values, or 0s for schooling, income index, and GDP
       const validRows = rows.filter(
         d => isValidPlotValue(field, d[field]) && Number.isFinite(d[lifeExp])
       );
 
-      console.log(field, "validRows:", validRows.length);
+      console.log(field, "validRows:", validRows.length); // debug
 
       plotGroup.selectAll("circle")
         .data(validRows, d => d.Country)
@@ -132,8 +131,8 @@
             .html(
               `<strong>${d.Country}</strong><br>` +
               `Status: ${d.Status || "Unknown"}<br>` +
-              `Life Expectancy: ${formatVal(d[lifeExp])}<br>` +
-              `${chartLabels[field]}: ${formatVal(d[field])}`
+              `Life Expectancy: ${formatValue(d[lifeExp])}<br>` +
+              `${chartLabels[field]}: ${formatValue(d[field])}`
             )
             .style("left", `${event.pageX + 12}px`)
             .style("top", `${event.pageY - 24}px`);
@@ -150,18 +149,12 @@
     });
   }
 
-  function init() {
-    renderControls(); // create controls before loading data so elements exist for listeners
+  function init() { // axes, labels, svgs all defined here and aren't redrawn
+    renderControls(); // create controls before loading data
 
     d3.csv("data/Life Expectancy Data.csv").then(data => {
-      const numericCols = [
-        "Year", lifeExp, "Adult Mortality", "infant deaths",
-        "Alcohol", "percentage expenditure", "Hepatitis B", "Measles ",
-        " BMI ", "under-five deaths ", "Polio", "Total expenditure",
-        "Diphtheria ", " HIV/AIDS", "GDP", "Population",
-        " thinness  1-19 years", " thinness 5-9 years",
-        "Income composition of resources", "Schooling"
-      ];
+      // only the ones I need for my plots
+      const numericCols = ["Year", lifeExp, "Total expenditure", "GDP", "Income composition of resources", "Schooling"];
 
       data.forEach(d => { // convert appropriate data to numeric; NaN if string is empty
         numericCols.forEach(col => {
@@ -190,7 +183,7 @@
       console.log("Averaged countries:", avgOverYears.length, avgOverYears);
       console.log("Sample year (2005) rows:", byYear.get(2005));
 
-      const grid = d3.select("#grid");
+      const grid = d3.select("#grid"); // will do 2 x 2 grid (4 plots, one per factor)
 
       // create a common y scale for all 4 plots based on range of life expectancy across dataset
       const allLifeExp = [
@@ -258,7 +251,7 @@
           .attr("text-anchor", "middle")
           .text("Life Expectancy (Years)");
 
-        charts.push({ field, plotGroup, xScale });
+        charts.push({field, plotGroup, xScale});
       });
 
       // default view is the averaged measures over the 2000-2015 timespan
